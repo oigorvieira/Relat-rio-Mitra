@@ -293,6 +293,8 @@ def coletar_instagram(agora):
             hist = [h for h in hist if h["data"] != hoje_s]
             hist.append({"data": hoje_s, "seguidores": reg["seguidores"]})
         reg["historico_seguidores"] = sorted(hist, key=lambda h: h["data"])[-400:]
+        demo = coletar_demografia(ig, u["unidade"])
+        reg["demografia"] = demo if demo else velho.get("demografia")
         # publicações
         posts_antigos = {p["id"]: p for p in velho.get("posts", [])}
         try:
@@ -326,6 +328,27 @@ def coletar_instagram(agora):
         reg["posts"] = posts
         saida["perfis"][u["unidade"]] = reg
     return saida
+
+
+def coletar_demografia(ig, unidade):
+    """Idade e gênero dos seguidores (Instagram exige 100+ seguidores). Devolve dict ou None."""
+    try:
+        r = get(ig + "/insights", {"metric": "follower_demographics", "period": "lifetime",
+                                    "metric_type": "total_value", "breakdown": "age,gender"})
+        res = r[0]["total_value"]["breakdowns"][0]["results"]
+    except (RuntimeError, KeyError, IndexError, TypeError) as e:
+        AVISOS.append("Instagram %s (idade e gênero): %s" % (unidade, limpa(e)[:300]))
+        return None
+    faixas = {}
+    for x in res:
+        dv = x.get("dimension_values", [])
+        if len(dv) != 2:
+            continue
+        idade, gen = dv
+        f = faixas.setdefault(idade, {"faixa": idade, "F": 0, "M": 0, "U": 0})
+        f[gen if gen in ("F", "M") else "U"] += x.get("value", 0)
+    lista = sorted(faixas.values(), key=lambda f: int("".join(c for c in f["faixa"].split("-")[0] if c.isdigit()) or 0))
+    return {"faixas": lista} if lista else None
 
 
 # -------------------------------------------------------------------- main
@@ -374,7 +397,8 @@ def main():
     log("Buscando Instagram...")
     ig = coletar_instagram(agora)
     for u, p in ig["perfis"].items():
-        log("Instagram %s: seguidores=%s publicações lidas=%d" % (u, p.get("seguidores"), len(p["posts"])))
+        log("Instagram %s: seguidores=%s publicações lidas=%d | idade/gênero: %s" % (
+            u, p.get("seguidores"), len(p["posts"]), "ok" if p.get("demografia") else "indisponível"))
     for a in AVISOS:
         log("AVISO:", a)
 

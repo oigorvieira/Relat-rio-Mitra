@@ -40,6 +40,12 @@
 .vr .post .cap{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:63px}
 .vr .post .nums{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;border-top:1px solid var(--line);padding-top:8px}
 .vr .post .nums b{font-weight:600}
+.vr .hb{display:grid;grid-template-columns:62px 1fr 48px;align-items:center;gap:10px;font-size:14px;margin:8px 0}
+.vr .hb .tr{height:12px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;display:flex}
+.vr .hb .f1{background:#39FF14}.vr .hb .f2{background:rgba(57,255,20,.4)}
+.vr .hb span:last-child{text-align:right;color:var(--mut)}
+.vr .leg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:6px}
+.vr .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .vr .medal{color:var(--g);font-weight:600}
 .vr details{margin-top:12px}
 .vr summary{cursor:pointer;color:var(--g);font-size:14px}
@@ -109,6 +115,15 @@
   <div class="grid g2" style="margin-top:12px">
     <div class="card"><div class="lbl">Crescimento de seguidores</div><div class="chart" id="g_seg"></div></div>
     <div class="card"><div class="lbl">Curtidas e comentários por publicação</div><div class="chart" id="g_post"></div></div>
+  </div>
+</section>
+
+<section class="sec" id="s_demo" hidden>
+  <h2>Quem são seus seguidores</h2>
+  <p class="sub">Gênero e faixa de idade das pessoas que acompanham a Mitra.</p>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="lbl">Gênero</div><div id="d_gen" style="margin-top:12px"></div></div>
+    <div class="card"><div class="lbl">Faixa de idade (anos)</div><div id="d_idade" style="margin-top:12px"></div></div>
   </div>
 </section>
 
@@ -201,6 +216,23 @@ function render(){
   if(vis)lista.push('Seus posts foram vistos '+int(vis)+' vezes'+(alc?', alcançando '+int(alc)+' pessoas (somando as publicações)':'')+'.');
   var best=posts.slice().sort(function(a,b){return b.score-a.score;})[0];
   lista.push('Publicação de maior destaque: '+br(best.data)+(P.un==='todas'?' (Mitra '+best.unidade+')':'')+', com '+int(best.score)+' interações.');
+ }
+
+ // gênero e idade
+ var fx={},tot=0,tf=0,tm=0;
+ perfis.forEach(function(p){if(p.demografia&&p.demografia.faixas)p.demografia.faixas.forEach(function(f){var o=fx[f.faixa]||(fx[f.faixa]={faixa:f.faixa,F:0,M:0,U:0});o.F+=f.F;o.M+=f.M;o.U+=f.U;});});
+ var fl=Object.keys(fx).map(function(k){return fx[k];}).sort(function(a,b){return parseInt(a.faixa)-parseInt(b.faixa);});
+ fl.forEach(function(f){tf+=f.F;tm+=f.M;tot+=f.F+f.M+f.U;});
+ $('s_demo').hidden=!tot;
+ if(tot){
+  var dg=$('d_gen'),di=$('d_idade');dg.replaceChildren();di.replaceChildren();
+  function barra(rot,p1,p2,txt){var r=el('div','hb'),t=el('div','tr'),a=el('span','f1'),b=el('span','f2');a.style.width=p1+'%';b.style.width=p2+'%';t.appendChild(a);if(p2)t.appendChild(b);r.appendChild(el('span','',rot));r.appendChild(t);r.appendChild(el('span','',txt));return r;}
+  dg.appendChild(barra('Mulheres',tf/tot*100,0,pct(tf/tot*100)));dg.appendChild(barra('Homens',tm/tot*100,0,pct(tm/tot*100)));
+  var mxp=Math.max.apply(null,fl.map(function(f){return (f.F+f.M+f.U)/tot*100;}));
+  var lg=el('div','leg');lg.innerHTML='<span><i style="background:#39FF14"></i>Mulheres</span><span><i style="background:rgba(57,255,20,.4)"></i>Homens</span>';di.appendChild(lg);
+  fl.forEach(function(f){var pt=(f.F+f.M+f.U)/tot*100,esc=100/mxp;di.appendChild(barra(f.faixa,f.F/tot*100*esc,f.M/tot*100*esc,pct(pt)));});
+  var mf=fl.slice().sort(function(a,b){return (b.F+b.M+b.U)-(a.F+a.M+a.U);})[0];
+  if(mf)lista.push('A maior parte da sua comunidade tem entre '+mf.faixa.replace('-',' e ')+' anos ('+pct((mf.F+mf.M+mf.U)/tot*100)+' dos seguidores).');
  }
  // gráfico seguidores
  var gs=$('g_seg');gs.replaceChildren();
