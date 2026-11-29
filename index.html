@@ -67,7 +67,6 @@
   <h1>Como está o seu Instagram</h1>
   <p class="sub">Atualizado todos os dias. Última atualização: <b id="atu">—</b>.</p>
   <div class="bar" id="nav_un">
-    <button class="pill" data-un="todas">As duas unidades</button>
     <button class="pill" data-un="Saquarema">Mitra Saquarema</button>
     <button class="pill" data-un="Araruama">Mitra Araruama</button>
   </div>
@@ -89,7 +88,7 @@
     <div class="lbl">Seguidores no Instagram</div>
     <div class="big" id="seg_total" style="font-size:56px">—</div>
     <div class="hint" id="seg_delta"></div>
-    <div class="grid g2" id="seg_un" style="margin-top:12px"></div>
+    <div class="hint" id="seg_un"></div>
   </div>
 </section>
 
@@ -160,7 +159,7 @@
 <script>
 (function(){
 var DAY=86400000,MESN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-var D={},P={un:'todas',p:'ult30'};
+var D={},P={un:'Saquarema',p:'ult30'};
 function pd(s){var a=s.split('-');return Date.UTC(+a[0],+a[1]-1,+a[2]);}
 function ds(t){var d=new Date(t);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
 function br(s){return s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—';}
@@ -196,7 +195,7 @@ function render(){
  var posts=[];perfis.forEach(function(p){p.posts.forEach(function(x){if(inR(x.data,R.a,R.b)){var o=Object.assign({},x);o.unidade=p.unidade;o.score=x.curtidas+x.comentarios+(x.salvamentos||0)+(x.compartilhamentos||0);posts.push(o);}});});
  var seg=sum(perfis,function(p){return p.seguidores;});
  set('k_seg',int(seg));set('seg_total',int(seg));
- var su=$('seg_un');su.replaceChildren();Object.keys(D.instagram.perfis).forEach(function(u){var q=D.instagram.perfis[u],c=el('div','card');c.appendChild(el('div','lbl','Mitra '+u+' · @'+q.perfil));c.appendChild(el('div','big',int(q.seguidores)));c.appendChild(el('div','hint',int(q.publicacoes_total)+' publicações no perfil'));su.appendChild(c);});
+ var q0=perfis[0];set('seg_un',q0?'@'+q0.perfil+' · '+int(q0.publicacoes_total)+' publicações no perfil':'');
  // histórico combinado
  var hist={};perfis.forEach(function(p){p.historico_seguidores.forEach(function(h){(hist[h.data]=hist[h.data]||{})[p.unidade]=h.seguidores;});});
  var dias=Object.keys(hist).sort(),serie=[];
