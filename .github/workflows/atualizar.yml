@@ -1,0 +1,48 @@
+name: Atualizar relatório
+
+on:
+  schedule:
+    - cron: "20 9 * * *"   # 06:20 em Brasília
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "teste = só compara e mostra o resultado; gravar = atualiza o relatório"
+        default: "teste"
+        type: choice
+        options: [teste, gravar]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-relatorio
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Puxar dados da Meta
+        env:
+          META_TOKEN_MITRA: ${{ secrets.META_TOKEN_MITRA }}
+          MODO: ${{ github.event.inputs.modo || 'gravar' }}
+        run: python3 scripts/atualizar.py "$MODO"
+
+      - name: Enviar para a main
+        if: ${{ (github.event.inputs.modo || 'gravar') == 'gravar' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados
+          if git diff --cached --quiet; then
+            echo "Nenhuma mudança nos dados."
+          else
+            git commit -m "Atualização diária $(TZ=America/Sao_Paulo date +%F)"
+            git push origin HEAD:main
+          fi

@@ -1,0 +1,28 @@
+{
+  "versao_api": "v22.0",
+  "primeira_data": "2026-10-01",
+  "cliente": "Academia Mitra",
+  "token_env": "META_TOKEN_MITRA",
+  "unidades": [
+    {
+      "unidade": "Saquarema",
+      "conta_anuncio": "2852085051673932",
+      "instagram_id": "17841401944967767",
+      "perfil": "mitrasaquaremaacademia"
+    },
+    {
+      "unidade": "Araruama",
+      "conta_anuncio": "853268173368702",
+      "instagram_id": "17841466473872836",
+      "perfil": "academiamitraararuama"
+    }
+  ],
+  "nomes_posts_impulsionados": {
+    "FORRÓ É CULTURA": "Post impulsionado: Forró é cultura",
+    "É emocionante ver o Outubro": "Post impulsionado: Outubro Rosa",
+    "O forró vai tomar conta": "Post impulsionado: O forró vai tomar conta"
+  },
+  "acoes_visitas": ["profile_visit_view", "instagram_profile_visits", "visit_instagram_profile"],
+  "acoes_interacoes": ["post_interaction_gross", "post_engagement"],
+  "acao_mensagens": "onsite_conversion.total_messaging_connection"
+}
