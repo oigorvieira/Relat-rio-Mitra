@@ -199,11 +199,20 @@ def chave_ord(x):
 # ---------------------------------------------------------------- Meta Ads
 def coletar_anuncios(hoje):
     ontem = hoje - timedelta(days=1)
-    desde_diario = (ontem - timedelta(days=3 if MODO == "gravar" else 20)).isoformat()
+    padrao = ontem - timedelta(days=3 if MODO == "gravar" else 20)
+    # recupera dias perdidos: começa 3 dias antes do último dia já gravado (a Meta ajusta números)
+    try:
+        ultima_gravada = date.fromisoformat(ler("atualizacao.json", [{}])[0].get("ultima_data", ""))
+        inicio = min(padrao, ultima_gravada - timedelta(days=3))
+    except (ValueError, IndexError, TypeError):
+        inicio = padrao
+    inicio = max(inicio, ontem - timedelta(days=60))
+    desde_diario = inicio.isoformat()
     novas_diarias, novas_anuncios, janelas = [], [], set()
-    meses = [ontem.replace(day=1)]
-    if hoje.day <= 3:
-        meses.append((ontem.replace(day=1) - timedelta(days=1)).replace(day=1))
+    meses, m = [], inicio.replace(day=1)
+    while m <= ontem.replace(day=1):
+        meses.append(m)
+        m = (m + timedelta(days=32)).replace(day=1)
     tipos_vistos = defaultdict(float)
     primeira = None
     for u in CFG["unidades"]:
