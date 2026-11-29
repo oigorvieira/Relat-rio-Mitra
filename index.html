@@ -227,7 +227,7 @@ function render(){
  if(tot){
   var dg=$('d_gen'),di=$('d_idade');dg.replaceChildren();di.replaceChildren();
   function barra(rot,p1,p2,txt){var r=el('div','hb'),t=el('div','tr'),a=el('span','f1'),b=el('span','f2');a.style.width=p1+'%';b.style.width=p2+'%';t.appendChild(a);if(p2)t.appendChild(b);r.appendChild(el('span','',rot));r.appendChild(t);r.appendChild(el('span','',txt));return r;}
-  dg.appendChild(barra('Mulheres',tf/tot*100,0,pct(tf/tot*100)));dg.appendChild(barra('Homens',tm/tot*100,0,pct(tm/tot*100)));
+  var tg=(tf+tm)||1;dg.appendChild(barra('Mulheres',tf/tg*100,0,pct(tf/tg*100)));dg.appendChild(barra('Homens',tm/tg*100,0,pct(tm/tg*100)));
   var mxp=Math.max.apply(null,fl.map(function(f){return (f.F+f.M+f.U)/tot*100;}));
   var lg=el('div','leg');lg.innerHTML='<span><i style="background:#39FF14"></i>Mulheres</span><span><i style="background:rgba(57,255,20,.4)"></i>Homens</span>';di.appendChild(lg);
   fl.forEach(function(f){var pt=(f.F+f.M+f.U)/tot*100,esc=100/mxp;di.appendChild(barra(f.faixa,f.F/tot*100*esc,f.M/tot*100*esc,pct(pt)));});
