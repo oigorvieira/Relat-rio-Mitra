@@ -34,23 +34,29 @@ def limpa(txt):
     return str(txt).replace(TOKEN, "***") if TOKEN else str(txt)
 
 
-def get(caminho, params=None):
-    """GET na Graph API com paginação. Devolve a lista completa de 'data' (ou o objeto)."""
+def get(caminho, params=None, max_paginas=20):
+    """GET na Graph API com paginação limitada. Devolve a lista de 'data' (ou o objeto)."""
     p = dict(params or {})
     p["access_token"] = TOKEN
     url = API + "/" + caminho.lstrip("/") + "?" + urllib.parse.urlencode(p)
-    saida = []
-    while url:
+    saida, vistos = [], set()
+    paginas = 0
+    while url and paginas < max_paginas and url not in vistos:
+        vistos.add(url)
+        paginas += 1
         try:
-            with urllib.request.urlopen(url, timeout=60) as r:
+            with urllib.request.urlopen(url, timeout=30) as r:
                 j = json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             corpo = e.read().decode("utf-8", "replace")
             raise RuntimeError("HTTP %s em %s: %s" % (e.code, caminho, limpa(corpo)[:600]))
+        except (urllib.error.URLError, TimeoutError) as e:
+            raise RuntimeError("Falha de rede em %s: %s" % (caminho, limpa(e)))
         if "data" not in j:
             return j
         saida.extend(j["data"])
         url = j.get("paging", {}).get("next")
+    log("  [%s] %d páginas, %d itens" % (caminho.split("?")[0][-40:], paginas, len(saida)))
     return saida
 
 
@@ -282,7 +288,8 @@ def coletar_instagram(agora):
         posts_antigos = {p["id"]: p for p in velho.get("posts", [])}
         try:
             midias = get(ig + "/media", {"limit": 50, "fields":
-                         "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count"})
+                         "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count"},
+                         max_paginas=1)
         except RuntimeError as e:
             AVISOS.append("Instagram %s (publicações): %s" % (u["unidade"], limpa(e)[:300]))
             midias = []
@@ -321,6 +328,7 @@ def main():
     hoje = agora.date()
     log("Modo: %s | data (Brasília): %s" % (MODO, hoje))
 
+    log("Buscando anúncios...")
     nd, na, janelas, desde, ontem, tipos, primeira = coletar_anuncios(hoje)
     log("Linhas diárias novas: %d | linhas por anúncio: %d" % (len(nd), len(na)))
 
@@ -354,6 +362,7 @@ def main():
     else:
         log("\nValidação: gasto e visitas batem entre diario.json e anuncios.json.")
 
+    log("Buscando Instagram...")
     ig = coletar_instagram(agora)
     for u, p in ig["perfis"].items():
         log("Instagram %s: seguidores=%s publicações lidas=%d" % (u, p.get("seguidores"), len(p["posts"])))
